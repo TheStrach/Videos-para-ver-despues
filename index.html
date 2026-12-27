@@ -107,6 +107,7 @@ function localStore() {
 }
 
 async function cloudStore() {
+  $('main').hidden = $('#fab').hidden = true; // nada se puede tocar hasta iniciar sesión
   const base = 'https://www.gstatic.com/firebasejs/12.0.0/firebase-';
   const [{ initializeApp }, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + m + '.js')));
   const app = initializeApp(FIREBASE), auth = A.getAuth(app), db = F.getFirestore(app);
@@ -189,9 +190,9 @@ function ask(text, input = true) {
     const d = $('#ask'), f = el('input', { ariaLabel: text });
     const end = v => { d.close(); done(v); };
     const ok = () => end(input ? f.value.trim() : true);
-    d.replaceChildren(el('h3', { textContent: text }), input && f, el('div', { className: 'row' }, btn('Cancelar', () => end(null)), btn('Aceptar', ok, { className: 'main' })));
+    d.replaceChildren(...[el('h3', { textContent: text }), input && f, el('div', { className: 'row' }, btn('Cancelar', () => end(null)), btn('Aceptar', ok, { className: 'main' }))].filter(Boolean));
     d.oncancel = () => done(null);
-    f.onkeydown = e => e.key === 'Enter' && ok();
+    f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } };
     d.showModal();
   });
 }
