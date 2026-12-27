@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para ver luego</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d080a;--card:#191013;--ink:#f7eded;--soft:#b79fa5;--line:#3b2229;--red:#d71935;--glow:#ff3b57}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;background:radial-gradient(700px 420px at 92% -8%,#e0183a55,transparent 70%),radial-gradient(600px 500px at -10% 105%,#8f0c2455,transparent 70%),var(--bg) fixed}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+header,main{max-width:1200px;margin:auto;padding:22px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:1px solid;border-image:linear-gradient(90deg,var(--glow),transparent 75%) 1}
+h1{font-size:clamp(1.9rem,6vw,2.8rem);margin-right:auto;text-shadow:0 0 28px #ff3b5799}
+input,textarea,button,summary{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#140c0f;padding:10px 14px}
+button,summary{cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s,background .2s}
+button:active{transform:scale(.95)}
+.main,button[aria-pressed=true]{background:linear-gradient(140deg,#f0264a,#a50d26);border-color:var(--glow);box-shadow:0 0 16px #ff3b5755}
+input:focus,textarea:focus{border-color:var(--glow);box-shadow:0 0 0 3px #ff3b5733;outline:0}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+main{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;padding-bottom:120px}
+aside{display:grid;gap:14px}
+details>summary{display:none}
+.group{margin-bottom:18px}.group h3{font-size:1rem;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{padding:5px 13px;border-radius:99px;font-size:.9rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+article{background:linear-gradient(160deg,#241419,var(--card) 45%);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s,border-color .25s;animation:in .35s backwards}
+.thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ff5c7455 50%,transparent 65%);transform:translateX(-100%);transition:transform .7s}
+.seen .thumb img{filter:grayscale(1);opacity:.45}
+.time{position:absolute;right:8px;bottom:8px;background:#000c;border-radius:6px;padding:1px 7px;font-size:.85rem;z-index:1}
+.body{padding:14px;display:grid;gap:8px;flex:1;align-content:start}
+.body a{color:inherit;text-decoration:none;font-weight:600}
+small{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}.tags span{font-size:.8rem;border:1px solid var(--line);border-radius:7px;padding:1px 8px}
+.tags .lvl{border-color:var(--red);color:#ff8a9a}
+.acts{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 14px}.acts button{padding:5px 11px;font-size:.85rem}
+#fab{position:fixed;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;padding:0;font-size:2.2rem;line-height:1;z-index:5;box-shadow:0 0 30px #ff3b5788}
+#fab span{display:block;transition:transform .3s}#fab[aria-expanded=true] span{transform:rotate(45deg)}
+#menu{position:fixed;right:22px;bottom:calc(98px + env(safe-area-inset-bottom));width:min(350px,calc(100vw - 44px));display:grid;gap:10px;padding:16px;z-index:5;background:#1b0f13f2;border:1px solid var(--red);border-radius:20px;box-shadow:0 12px 50px #e0183a55;transform-origin:bottom right;transform:translateY(16px) scale(.85);opacity:0;pointer-events:none;transition:.25s cubic-bezier(.2,.9,.3,1.3)}
+#menu.open{transform:none;opacity:1;pointer-events:auto}
+#menu.open>*{animation:in .3s backwards}#menu.open>:nth-child(2){animation-delay:.07s}#menu.open>:nth-child(3){animation-delay:.14s}
+#add{display:grid;gap:8px}
+dialog{width:min(520px,94vw);color:var(--ink);background:#1b0f13;border:1px solid var(--red);border-radius:20px;padding:22px;box-shadow:0 0 60px #e0183a44}
+dialog[open]{animation:in .25s}
+dialog::backdrop{background:#000b;backdrop-filter:blur(5px)}
+dialog img{width:100%;border-radius:12px;margin:12px 0}
+dialog textarea,#ask input{width:100%;margin-bottom:12px}
+#ask h3{margin-bottom:14px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(hover:hover){button:hover{transform:translateY(-2px) scale(1.05);border-color:var(--glow);box-shadow:0 4px 18px #ff3b5755}article:hover{transform:translateY(-5px) scale(1.025);border-color:var(--glow);box-shadow:0 14px 36px #e0183a55}article:hover img{transform:scale(1.07)}article:hover .thumb::after{transform:translateX(100%)}}
+@media(max-width:760px){main{grid-template-columns:1fr}details>summary{display:block;margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Para ver luego</h1>
+  <small id="mode"></small>
+  <button id="auth" hidden></button>
+</header>
+<main>
+  <aside>
+    <input id="search" type="search" placeholder="Buscar título, canal o nota" aria-label="Buscar">
+    <details id="panel" open><summary>Filtros</summary>
+      <div id="filters"></div>
+    </details>
+  </aside>
+  <section><p id="count"></p><div id="grid"></div></section>
+</main>
+<div id="menu" inert>
+  <form id="add"><input id="url" type="url" required placeholder="Pega un enlace de YouTube" aria-label="Enlace de YouTube"><button class="main">Añadir vídeo</button></form>
+  <button id="newCat" type="button">Nueva categoría</button>
+  <button id="newGroup" type="button">Nuevo filtro</button>
+</div>
+<button id="fab" type="button" class="main" aria-label="Abrir menú" aria-expanded="false"><span>+</span></button>
+<dialog id="dlg"></dialog>
+<dialog id="ask"></dialog>
+
+<script type="module">
+// ===== CONFIGURACIÓN: rellena esto (ver instrucciones) =====
+const FIREBASE = { apiKey: "AIzaSyCEkykFrLctwIoMKFdT4cPICAAFyv-Wlac", authDomain: "app-web-e40da.firebaseapp.com", projectId: "app-web-e40da", appId: "1:274509258599:web:eed8af8ec5b77b391d19c2" };
+const YT_KEY = ""; // opcional: clave de YouTube Data API v3, para la duración
+// ===========================================================
+
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+const btn = (text, onclick, props = {}) => el('button', { type: 'button', textContent: text, onclick, ...props });
+const BARS = { 'Iniciación': '▮▯▯ ', 'Medio': '▮▮▯ ', 'Experto': '▮▮▮ ' };
+let groups = [
+  { id: 'cat', name: 'Categoría', options: [] },
+  { id: 'lvl', name: 'Nivel', options: ['Iniciación', 'Medio', 'Experto'], single: true }
+];
+let videos = {}, status = 'Pendientes', store;
+const active = {};
+
+// ----- Almacenamiento: Firebase, o este navegador si no está configurado -----
+function localStore() {
+  try { const d = JSON.parse(localStorage.getItem('paraver')); if (d) { videos = d.videos; groups = d.groups; } } catch {}
+  const persist = () => { try { localStorage.setItem('paraver', JSON.stringify({ videos, groups })); } catch { alert('No se ha podido guardar.'); } render(); };
+  $('#mode').textContent = 'Modo de prueba: solo se guarda en este navegador';
+  store = { save: v => { videos[v.id] = v; persist(); }, remove: id => { delete videos[id]; persist(); }, saveGroups: persist };
+  render();
+}
+
+async function cloudStore() {
+  const base = 'https://www.gstatic.com/firebasejs/12.0.0/firebase-';
+  const [{ initializeApp }, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + m + '.js')));
+  const app = initializeApp(FIREBASE), auth = A.getAuth(app), db = F.getFirestore(app);
+  let stops = [];
+  const fail = e => alert('Error de Firebase: ' + e.message);
+  $('#auth').hidden = false;
+  A.onAuthStateChanged(auth, user => {
+    stops.forEach(stop => stop()); stops = []; videos = {};
+    $('#auth').textContent = user ? 'Cerrar sesión' : 'Entrar con Google';
+    $('#auth').onclick = () => user ? A.signOut(auth) : A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(fail);
+    $('main').hidden = $('#fab').hidden = !user; toggle(false);
+    if (!user) return;
+    const ref = (...p) => F.doc(db, 'users', user.uid, ...p);
+    store = {
+      save: v => F.setDoc(ref('videos', v.id), v).catch(fail),
+      remove: id => F.deleteDoc(ref('videos', id)).catch(fail),
+      saveGroups: () => F.setDoc(ref('meta', 'config'), { groups }).catch(fail)
+    };
+    stops = [
+      F.onSnapshot(ref('meta', 'config'), s => { if (s.exists()) groups = s.data().groups; render(); }, fail),
+      F.onSnapshot(F.collection(db, 'users', user.uid, 'videos'), s => { videos = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, fail)
+    ];
+  });
+}
+
+// ----- YouTube -----
+function videoId(text) {
+  try {
+    const u = new URL(text), host = u.hostname.replace(/^(www|m|music)\./, '');
+    let id = null;
+    if (host === 'youtu.be') id = u.pathname.split('/')[1];
+    else if (host === 'youtube.com') id = u.searchParams.get('v') || u.pathname.match(/^\/(shorts|live|embed)\/([^/]+)/)?.[2];
+    return /^[\w-]{11}$/.test(id) ? id : null;
+  } catch { return null; }
+}
+const clock = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+
+async function fetchInfo(id) {
+  const url = 'https://www.youtube.com/watch?v=' + id;
+  if (YT_KEY) try {
+    const r = await (await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${id}&key=${YT_KEY}`)).json();
+    const it = r.items[0], d = it.contentDetails.duration;
+    const n = l => +(d.match(new RegExp('(\\d+)' + l))?.[1] || 0);
+    return { title: it.snippet.title, channel: it.snippet.channelTitle, seconds: n('D') * 86400 + n('H') * 3600 + n('M') * 60 + n('S') };
+  } catch {}
+  try {
+    const r = await (await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url))).json();
+    return { title: r.title, channel: r.author_name, seconds: 0 };
+  } catch { return { title: '', channel: '', seconds: 0 }; }
+}
+
+// ----- Diálogo de añadir y editar -----
+function edit(video) {
+  const v = structuredClone(video), dlg = $('#dlg'), box = el('div');
+  const title = el('textarea', { value: v.title, rows: 2, placeholder: 'Título' });
+  const note = el('textarea', { value: v.note, rows: 3, placeholder: 'Notas' });
+  const draw = () => box.replaceChildren(...groups.map(g => {
+    const sel = v.tags[g.id] || [];
+    return el('div', { className: 'group' }, el('h3', { textContent: g.name }), el('div', { className: 'chips' },
+      ...g.options.map(o => btn(o, () => {
+        v.tags[g.id] = sel.includes(o) ? sel.filter(x => x !== o) : g.single ? [o] : [...sel, o]; draw();
+      }, { ariaPressed: sel.includes(o) })),
+      btn('+ nueva', async () => {
+        const o = await addOption(g.id);
+        if (o) { v.tags[g.id] = g.single ? [o] : [...new Set([...sel, o])]; draw(); }
+      })));
+  }));
+  draw();
+  dlg.replaceChildren(el('h2', { textContent: videos[v.id] ? 'Editar vídeo' : 'Nuevo vídeo' }),
+    el('img', { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: '' }), title, box, note,
+    el('div', { className: 'row' }, btn('Cancelar', () => dlg.close()), btn('Guardar', () => {
+      store.save({ ...v, title: title.value.trim() || 'Sin título', note: note.value.trim() }); dlg.close();
+    }, { className: 'main' })));
+  dlg.showModal();
+}
+
+// ----- Filtros -----
+function ask(text, input = true) {
+  return new Promise(done => {
+    const d = $('#ask'), f = el('input', { ariaLabel: text });
+    const end = v => { d.close(); done(v); };
+    const ok = () => end(input ? f.value.trim() : true);
+    d.replaceChildren(el('h3', { textContent: text }), input && f, el('div', { className: 'row' }, btn('Cancelar', () => end(null)), btn('Aceptar', ok, { className: 'main' })));
+    d.oncancel = () => done(null);
+    f.onkeydown = e => e.key === 'Enter' && ok();
+    d.showModal();
+  });
+}
+async function addOption(id) {
+  const name = await ask(`Nueva opción en «${groups.find(x => x.id === id).name}»`);
+  const g = groups.find(x => x.id === id);
+  if (!name || !g) return null;
+  const existing = g.options.find(o => o.toLowerCase() === name.toLowerCase());
+  if (existing) return existing;
+  g.options.push(name); store.saveGroups(); return name;
+}
+async function removeOption(id, o) {
+  if (!await ask(`¿Borrar «${o}»?`, false)) return;
+  const g = groups.find(x => x.id === id);
+  g.options = g.options.filter(x => x !== o); active[id]?.delete(o);
+  Object.values(videos).filter(v => v.tags[id]?.includes(o)).forEach(v => store.save({ ...v, tags: { ...v.tags, [id]: v.tags[id].filter(x => x !== o) } }));
+  store.saveGroups();
+}
+let managing = false;
+function renderFilters() {
+  const chip = (text, on, click) => btn(text, click, { ariaPressed: on });
+  const state = el('div', { className: 'group' }, el('h3', { textContent: 'Estado' }), el('div', { className: 'chips' },
+    ...['Pendientes', 'Vistos', 'Todos'].map(s => chip(s, status === s, () => { status = s; render(); }))));
+  const blocks = groups.map(g => {
+    const set = active[g.id] ||= new Set();
+    return el('div', { className: 'group' }, el('h3', { textContent: g.name }), el('div', { className: 'chips' },
+      ...g.options.map(o => managing ? btn(o + ' ✕', () => removeOption(g.id, o)) : chip(o, set.has(o), () => { set.has(o) ? set.delete(o) : set.add(o); render(); })),
+      btn('+', async () => { await addOption(g.id); render(); }, { ariaLabel: 'Añadir opción a ' + g.name }),
+      managing && !['cat', 'lvl'].includes(g.id) && btn('Borrar filtro', async () => {
+        if (await ask(`¿Borrar el filtro «${g.name}»?`, false)) { groups = groups.filter(x => x.id !== g.id); delete active[g.id]; store.saveGroups(); render(); }
+      })));
+  });
+  $('#filters').replaceChildren(state, ...blocks, el('p', {}, btn(managing ? 'Terminar de borrar' : 'Borrar opciones', () => { managing = !managing; render(); })));
+}
+
+// ----- Lista -----
+function card(v) {
+  const href = 'https://www.youtube.com/watch?v=' + v.id;
+  const link = (props, ...kids) => el('a', { href, target: '_blank', rel: 'noopener', ...props }, ...kids);
+  const node = el('article', { className: v.watched ? 'seen' : '' },
+    link({ className: 'thumb' }, el('img', { src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, alt: '', loading: 'lazy' }),
+      v.seconds && el('span', { className: 'time', textContent: clock(v.seconds) })),
+    el('div', { className: 'body' }, link({ textContent: v.title }),
+      el('small', { textContent: v.channel + (v.watched ? ' (visto)' : '') }),
+      el('div', { className: 'tags' }, ...groups.flatMap(g => (v.tags[g.id] || []).map(t => el('span', g.id === 'lvl' ? { className: 'lvl', textContent: (BARS[t] || '') + t } : { textContent: t })))),
+      v.note && el('small', { textContent: v.note })),
+    el('div', { className: 'acts' },
+      btn(v.watched ? 'Marcar pendiente' : 'Marcar visto', () => store.save({ ...v, watched: !v.watched })),
+      btn('Editar', () => edit(v)),
+      btn('Borrar', async () => (await ask('¿Borrar este vídeo?', false)) && store.remove(v.id))));
+  return node;
+}
+function render() {
+  renderFilters();
+  const q = $('#search').value.toLowerCase();
+  const list = Object.values(videos).filter(v =>
+    (status === 'Todos' || v.watched === (status === 'Vistos')) &&
+    `${v.title} ${v.channel} ${v.note}`.toLowerCase().includes(q) &&
+    groups.every(g => !active[g.id]?.size || v.tags[g.id]?.some(t => active[g.id].has(t)))
+  ).sort((a, b) => b.added - a.added);
+  $('#count').textContent = list.length ? `${list.length} vídeo(s)` : Object.keys(videos).length ? 'Ningún vídeo coincide con estos filtros.' : 'Aún no hay vídeos. Pulsa + para añadir tu primer vídeo.';
+  $('#grid').replaceChildren(...list.map(card));
+}
+
+$('#search').oninput = render;
+function toggle(open) {
+  $('#menu').classList.toggle('open', open); $('#menu').inert = !open;
+  $('#fab').ariaExpanded = open;
+  if (open) $('#url').focus();
+}
+$('#fab').onclick = () => toggle(!$('#menu').classList.contains('open'));
+document.addEventListener('keydown', e => e.key === 'Escape' && toggle(false));
+document.addEventListener('pointerdown', e => e.target.closest('#menu, #fab, dialog') || toggle(false));
+$('#newCat').onclick = async () => { toggle(false); await addOption('cat'); render(); };
+$('#newGroup').onclick = async () => {
+  toggle(false);
+  const name = await ask('Nombre del filtro nuevo (por ejemplo, Idioma)');
+  if (name) { groups.push({ id: 'g' + Date.now(), name, options: [] }); store.saveGroups(); render(); }
+};
+$('#add').onsubmit = async e => {
+  e.preventDefault();
+  const id = videoId($('#url').value.trim());
+  if (!id) return alert('Ese enlace no parece un vídeo de YouTube.');
+  const info = videos[id] || { id, ...await fetchInfo(id), tags: {}, note: '', watched: false, added: Date.now() };
+  $('#url').value = ''; toggle(false); edit(info);
+};
+if (matchMedia('(max-width:760px)').matches) $('#panel').open = false;
+FIREBASE.apiKey ? cloudStore().catch(e => alert('No se pudo cargar Firebase: ' + e.message)) : localStore();
+</script>
+</body>
+</html>
