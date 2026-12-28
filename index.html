@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Post-Viewer</title>
+<title>Para ver luego</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d080a;--card:#191013;--ink:#f7eded;--soft:#b79fa5;--line:#3b2229;--red:#d71935;--glow:#ff3b57}
@@ -120,15 +120,15 @@ async function cloudStore() {
     $('#auth').onclick = () => user ? A.signOut(auth) : A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(fail);
     $('main').hidden = $('#fab').hidden = !user; toggle(false);
     if (!user) return;
-    const ref = (...p) => F.doc(db, 'users', user.uid, ...p);
+    const room = (...p) => F.doc(db, 'rooms', 'shared', ...p);
     store = {
-      save: v => F.setDoc(ref('videos', v.id), v).catch(fail),
-      remove: id => F.deleteDoc(ref('videos', id)).catch(fail),
-      saveGroups: () => F.setDoc(ref('meta', 'config'), { groups }).catch(fail)
+      save: v => F.setDoc(room('videos', v.id), v).catch(fail),
+      remove: id => F.deleteDoc(room('videos', id)).catch(fail),
+      saveGroups: () => F.setDoc(room('meta', 'config'), { groups }).catch(fail)
     };
     stops = [
-      F.onSnapshot(ref('meta', 'config'), s => { if (s.exists()) groups = s.data().groups; render(); }, fail),
-      F.onSnapshot(F.collection(db, 'users', user.uid, 'videos'), s => { videos = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, fail)
+      F.onSnapshot(room('meta', 'config'), s => { if (s.exists()) groups = s.data().groups; render(); }, fail),
+      F.onSnapshot(F.collection(db, 'rooms', 'shared', 'videos'), s => { videos = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, fail)
     ];
   });
 }
